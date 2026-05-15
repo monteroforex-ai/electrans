@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistemas — ELECTRANS Señalización Ferroviaria SIL-4</title>
+  <meta name="description" content="Sistemas de señalización ferroviaria certificados SIL-4. Pasos a nivel, enclavamientos, contadores de ejes, ATP, señales y mantenimiento. ELECTRANS." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --void: #060912;
+      --dark: #0C1624;
+      --panel: #111E30;
+      --signal: #F5C518;
+      --signal-dim: rgba(245,197,24,.1);
+      --signal-border: rgba(245,197,24,.22);
+      --go: #22D87A;
+      --white: #EDF2F8;
+      --silver: #6A8299;
+      --muted: #3D5268;
+      --border: #1B2C44;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--dark); color: var(--white); overflow-x: hidden; }
+    h1,h2,h3,h4 { font-family: 'Space Grotesk', sans-serif; }
+    a { text-decoration: none; }
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
+
+    [data-reveal] { opacity: 0; transform: translateY(36px); transition: opacity .7s ease, transform .7s ease; }
+    [data-reveal="left"] { transform: translateX(-44px); opacity: 0; }
+    [data-reveal="right"] { transform: translateX(44px); opacity: 0; }
+    [data-reveal].visible { opacity: 1; transform: none; }
+    [data-d="1"] { transition-delay: .1s; }
+    [data-d="2"] { transition-delay: .2s; }
+    [data-d="3"] { transition-delay: .3s; }
+    [data-d="4"] { transition-delay: .4s; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+      font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase;
+      padding: 13px 26px; border-radius: 2px;
+      cursor: pointer; border: none; transition: all .25s ease;
+    }
+    .btn-signal { background: var(--signal); color: var(--void); }
+    .btn-signal:hover { background: #FFD84A; transform: translateY(-2px); box-shadow: 0 8px 28px rgba(245,197,24,.3); }
+    .btn-outline { background: transparent; color: var(--white); border: 1.5px solid rgba(255,255,255,.3); }
+    .btn-outline:hover { border-color: var(--signal); color: var(--signal); }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      padding: 0 28px;
+      background: rgba(6,9,18,.88);
+      backdrop-filter: blur(16px) saturate(1.4);
+      border-bottom: 1px solid rgba(245,197,24,.08);
+    }
+    .nav-inner {
+      max-width: 1240px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; height: 76px;
+    }
+    .nav-logo img { height: 30px; filter: brightness(0) invert(1); }
+    .nav-links { display: flex; align-items: center; gap: 36px; list-style: none; }
+    .nav-links a {
+      font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 600;
+      letter-spacing: .8px; color: rgba(255,255,255,.65); text-transform: uppercase; transition: color .2s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--signal); }
+    .nav-hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+    .nav-hamburger span { display: block; width: 24px; height: 2px; background: var(--white); border-radius: 2px; }
+
+    /* PAGE HERO */
+    .page-hero {
+      min-height: 42vh; padding-top: 76px;
+      background: var(--void); position: relative; overflow: hidden;
+      display: flex; align-items: center;
+    }
+    .page-hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(245,197,24,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(245,197,24,.04) 1px, transparent 1px);
+      background-size: 72px 72px;
+    }
+    .page-hero::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--signal), transparent);
+      opacity: .35;
+    }
+    .page-hero-content { position: relative; z-index: 1; padding: 64px 28px; max-width: 1240px; margin: 0 auto; width: 100%; }
+    .page-hero-tag {
+      display: inline-block; font-family: 'Space Grotesk', sans-serif;
+      font-size: 10px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase;
+      color: var(--signal); background: var(--signal-dim); border: 1px solid var(--signal-border);
+      padding: 4px 12px; border-radius: 1px; margin-bottom: 16px;
+    }
+    .page-hero h1 { font-size: clamp(30px, 5vw, 56px); font-weight: 800; line-height: 1.1; max-width: 720px; margin-bottom: 16px; }
+    .page-hero p { font-size: 16px; color: var(--silver); line-height: 1.75; max-width: 600px; }
+
+    /* PRODUCT NAV */
+    .prod-nav {
+      background: var(--panel); border-bottom: 1px solid var(--border);
+      position: sticky; top: 76px; z-index: 100;
+      overflow-x: auto; white-space: nowrap;
+    }
+    .prod-nav-inner {
+      max-width: 1240px; margin: 0 auto; padding: 0 28px;
+      display: flex; gap: 0;
+    }
+    .prod-nav-link {
+      font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 700;
+      letter-spacing: .8px; text-transform: uppercase;
+      color: var(--silver); padding: 16px 20px;
+      border-bottom: 2px solid transparent;
+      transition: all .2s; cursor: pointer; display: inline-block;
+    }
+    .prod-nav-link:hover { color: var(--signal); border-bottom-color: var(--signal-border); }
+    .prod-nav-link.active { color: var(--signal); border-bottom-color: var(--signal); }
+
+    /* PRODUCT SECTION */
+    .prod-section {
+      padding: 100px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .prod-section:nth-child(even) { background: var(--void); }
+    .prod-section:nth-child(odd) { background: var(--dark); }
+    .prod-layout {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+    }
+    .prod-layout.reverse { direction: rtl; }
+    .prod-layout.reverse > * { direction: ltr; }
+    .prod-img-wrap {
+      position: relative; border-radius: 6px; overflow: hidden;
+      background: var(--panel); border: 1px solid var(--border);
+      aspect-ratio: 4/3; display: flex; align-items: center; justify-content: center;
+    }
+    .prod-img-wrap img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform .5s ease;
+    }
+    .prod-img-wrap:hover img { transform: scale(1.04); }
+    .prod-img-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(6,9,18,.4) 0%, transparent 60%);
+    }
+    .prod-sil-tag {
+      position: absolute; top: 16px; left: 16px;
+      font-family: 'Space Grotesk', sans-serif; font-size: 10px; font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--signal); background: rgba(6,9,18,.85); border: 1px solid var(--signal-border);
+      padding: 4px 10px; border-radius: 1px;
+    }
+    .prod-info {}
+    .prod-tag {
+      display: inline-block; font-family: 'Space Grotesk', sans-serif;
+      font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--signal); background: var(--signal-dim); border: 1px solid var(--signal-border);
+      padding: 3px 10px; border-radius: 1px; margin-bottom: 16px;
+    }
+    .prod-title { font-size: clamp(22px, 3vw, 34px); font-weight: 800; line-height: 1.1; margin-bottom: 16px; }
+    .prod-desc { font-size: 15px; line-height: 1.8; color: var(--silver); margin-bottom: 32px; }
+    .prod-specs { margin-bottom: 32px; }
+    .prod-specs-title {
+      font-family: 'Space Grotesk', sans-serif; font-size: 10px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase; color: var(--muted);
+      margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .spec-table { width: 100%; border-collapse: collapse; }
+    .spec-table tr { border-bottom: 1px solid rgba(255,255,255,.05); }
+    .spec-table tr:last-child { border-bottom: none; }
+    .spec-table td { padding: 10px 0; vertical-align: top; }
+    .spec-table td:first-child {
+      font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 600;
+      color: var(--muted); text-transform: uppercase; letter-spacing: .5px;
+      width: 42%; padding-right: 16px;
+    }
+    .spec-table td:last-child { font-size: 13px; color: var(--white); }
+    .spec-badge {
+      display: inline-block; font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 1px;
+    }
+    .badge-signal { background: var(--signal-dim); color: var(--signal); border: 1px solid var(--signal-border); }
+    .badge-go { background: rgba(34,216,122,.1); color: var(--go); border: 1px solid rgba(34,216,122,.25); }
+    .prod-features { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 32px; }
+    .prod-features li {
+      display: flex; align-items: flex-start; gap: 10px;
+      font-size: 14px; color: rgba(255,255,255,.65); line-height: 1.5;
+    }
+    .prod-features li::before { content: '▸'; color: var(--signal); flex-shrink: 0; margin-top: 2px; }
+    .prod-gallery {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 24px;
+    }
+    .prod-gallery img {
+      width: 100%; aspect-ratio: 1; object-fit: cover;
+      border-radius: 4px; border: 1px solid var(--border);
+      transition: all .3s ease; cursor: pointer;
+    }
+    .prod-gallery img:hover { border-color: var(--signal-border); transform: scale(1.03); }
+
+    /* SECTION DIVIDER */
+    .prod-divider {
+      height: 1px; background: linear-gradient(90deg, transparent, var(--signal-border), transparent);
+    }
+
+    /* CTA BOTTOM */
+    .cta-band {
+      background: var(--void); padding: 96px 0; text-align: center; position: relative;
+    }
+    .cta-band::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 70% 50% at 50% 100%, rgba(245,197,24,.07) 0%, transparent 70%);
+    }
+    .cta-band h2 { font-size: clamp(26px, 4vw, 48px); font-weight: 800; margin-bottom: 16px; position: relative; }
+    .cta-band p { font-size: 16px; color: var(--silver); margin-bottom: 36px; max-width: 520px; margin-left: auto; margin-right: auto; line-height: 1.75; position: relative; }
+    .cta-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; position: relative; }
+
+    /* FOOTER */
+    footer { background: var(--void); border-top: 1px solid var(--border); padding: 64px 28px 32px; }
+    .footer-inner { max-width: 1240px; margin: 0 auto; }
+    .footer-top {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 56px;
+      margin-bottom: 48px; padding-bottom: 48px; border-bottom: 1px solid var(--border);
+    }
+    .footer-logo img { height: 26px; filter: brightness(0) invert(1); opacity: .65; margin-bottom: 14px; }
+    .footer-brand p { font-size: 13px; line-height: 1.75; color: var(--silver); max-width: 280px; }
+    .footer-col h5 {
+      font-family: 'Space Grotesk', sans-serif; font-size: 10px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase; color: var(--silver); margin-bottom: 18px;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col ul li a { font-size: 13px; color: rgba(255,255,255,.4); transition: color .2s; }
+    .footer-col ul li a:hover { color: var(--signal); }
+    .footer-bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .footer-bottom p { font-size: 12px; color: var(--muted); }
+
+    .float-phone {
+      position: fixed; bottom: 28px; right: 28px; z-index: 900;
+      width: 52px; height: 52px; border-radius: 50%;
+      background: var(--signal); color: var(--void);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; box-shadow: 0 4px 20px rgba(245,197,24,.4);
+      transition: all .25s ease;
+    }
+    .float-phone:hover { transform: translateY(-4px) scale(1.08); }
+
+    @media (max-width: 900px) {
+      .prod-layout, .prod-layout.reverse { grid-template-columns: 1fr; direction: ltr; gap: 40px; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .nav-hamburger { display: flex; }
+      .footer-top { grid-template-columns: 1fr; gap: 32px; }
+      .prod-section { padding: 64px 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <img src="https://www.electrans.es/wp-content/uploads/2020/06/logo-white.png" alt="Electrans" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+      <span style="display:none;font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:22px;color:#fff;letter-spacing:1px;">ELECT<span style="color:#F5C518">RANS</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="productos.html" class="active">Sistemas</a></li>
+      <li><a href="index.html#why">Por qué Electrans</a></li>
+      <li><a href="contacto.html">Contacto</a></li>
+      <li><a href="contacto.html" class="btn btn-signal" style="padding:8px 18px;font-size:12px;">Solicitar información</a></li>
+    </ul>
+    <div class="nav-hamburger" onclick="toggleNav()"><span></span><span></span><span></span></div>
+  </div>
+</nav>
+
+<!-- PAGE HERO -->
+<section class="page-hero">
+  <div class="page-hero-content">
+    <div class="page-hero-tag">Sistemas certificados SIL-4</div>
+    <h1 data-reveal>Tecnología ferroviaria para<br />cada punto de la red</h1>
+    <p data-reveal data-d="1">Seis líneas de producto diseñadas y fabricadas en España conforme a la normativa CENELEC. Desde la protección de pasos a nivel hasta el control centralizado del tráfico.</p>
+  </div>
+</section>
+
+<!-- PRODUCT NAV -->
+<nav class="prod-nav">
+  <div class="prod-nav-inner">
+    <a href="#pasos" class="prod-nav-link" onclick="setActive(this)">Pasos a Nivel</a>
+    <a href="#enclavamiento" class="prod-nav-link" onclick="setActive(this)">Enclavamientos</a>
+    <a href="#contadores" class="prod-nav-link" onclick="setActive(this)">Contadores de Ejes</a>
+    <a href="#atp" class="prod-nav-link" onclick="setActive(this)">ATP Tranviaria</a>
+    <a href="#senales" class="prod-nav-link" onclick="setActive(this)">Señales y Focos</a>
+    <a href="#mantenimiento" class="prod-nav-link" onclick="setActive(this)">Mantenimiento</a>
+  </div>
+</nav>
+
+<!-- PRODUCT 1: PASOS A NIVEL -->
+<section class="prod-section" id="pasos">
+  <div class="container">
+    <div class="prod-layout" data-reveal>
+      <div class="prod-img-wrap">
+        <img src="https://www.electrans.es/wp-content/uploads/2024/08/Barrera-red.jpg" alt="Barrera BEF-214" />
+        <div class="prod-img-overlay"></div>
+        <div class="prod-sil-tag">SIL-4 · CENELEC</div>
+      </div>
+      <div class="prod-info">
+        <div class="prod-tag">Sistema de protección</div>
+        <h2 class="prod-title">Protección de Pasos a Nivel</h2>
+        <p class="prod-desc">
+          Sistema integral de protección de cruces ferroviarios con más de 47 años de desarrollo y más de 1200 instalaciones activas en todo el mundo. Diseñado para garantizar la seguridad de personas y vehículos con la máxima disponibilidad operativa.
+        </p>
+        <div class="prod-specs">
+          <div class="prod-specs-title">Especificaciones técnicas</div>
+          <table class="spec-table">
+            <tr>
+              <td>Integridad de seguridad</td>
+              <td><span class="spec-badge badge-signal">SIL-4</span></td>
+            </tr>
+            <tr>
+              <td>Normativa</td>
+              <td>CENELEC</td>
+            </tr>
+            <tr>
+              <td>Disponibilidad</td>
+              <td><span class="spec-badge badge-go">&gt;99,98%</span></td>
+            </tr>
+            <tr>
+              <td>Temperatura operativa</td>
+              <td>-40°C a +70°C</td>
+            </tr>
+            <tr>
+              <td>Instalaciones activas</td>
+              <td>+1200 en todo el mundo</td>
+            </tr>
+            <tr>
+              <td>Energía alternativa</td>
+              <td>Compatible fotovoltaica</td>
+            </tr>
+            <tr>
+              <td>Comunicaciones</td>
+              <td>Inalámbricas opcionales</td>
+            </tr>
+          </table>
+        </div>
+        <ul class="prod-features">
+          <li>Controlador EE-5000-PLUS gestiona todos los elementos del paso a nivel</li>
+          <li>Barrera BEF-214 con cierre por gravedad — falla en posición segura</li>
+          <li>Sistema de visión artificial Railwatch-5020 (SIL-4) para detección de obstáculos</li>
+          <li>Señales LED para aplicaciones ferroviarias, viales y peatonales</li>
+          <li>Sistema acústico direccional y omnidireccional (360°)</li>
+          <li>Detector de trenes E-AC-214-PLUS integrado</li>
+        </ul>
+        <a href="contacto.html" class="btn btn-signal">Solicitar información →</a>
+      </div>
+    </div>
+    <div class="prod-gallery" style="margin-top:48px;" data-reveal>
+      <img src="https://www.electrans.es/wp-content/uploads/2024/08/Cont-RED-2.jpg" alt="Controlador EE-5000-PLUS" />
+      <img src="https://www.electrans.es/wp-content/uploads/2024/08/Senal-rd.jpg" alt="Señal LED" />
+      <img src="https://www.electrans.es/wp-content/uploads/2024/08/Railwatch-def-1.png" alt="Railwatch-5020" />
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCT 2: ENCLAVAMIENTOS -->
+<section class="prod-section" id="enclavamiento">
+  <div class="container">
+    <div class="prod-layout reverse" data-reveal>
+      <div class="prod-img-wrap">
+        <img src="https://www.electrans.es/wp-content/uploads/2024/08/GV13_014603-1-1.jpg" alt="ENCETRANS 2oo2" />
+        <div class="prod-img-overlay"></div>
+        <div class="prod-sil-tag">SIL-4 · EULYNX</div>
+      </div>
+      <div class="prod-info">
+        <div class="prod-tag">Sistema de enclavamiento</div>
+        <h2 class="prod-title">Enclavamientos<br />ENCETRANS 2oo2</h2>
+        <p class="prod-desc">
+          El corazón del sistema de señalización. ENCETRANS 2oo2 es una plataforma modular y personalizable que soporta arquitecturas centralizadas o descentralizadas para ferrocarril, metro y tranvía — desde líneas principales hasta depósitos y patios de maniobras.
+        </p>
+        <div class="prod-specs">
+          <div class="prod-specs-title">Especificaciones técnicas</div>
+          <table class="spec-table">
+            <tr>
+              <td>Integridad de seguridad</td>
+              <td><span class="spec-badge badge-signal">SIL-4</span></td>
+            </tr>
+            <tr>
+              <td>Disponibilidad</td>
+              <td><span class="spec-badge badge-go">99,9996%</span></td>
+            </tr>
+            <tr>
+              <td>Temperatura operativa</td>
+              <td>-40°C a +70°C</td>
+            </tr>
+            <tr>
+              <td>Protocolo</td>
+              <td>EULYNX compatible</td>
+            </tr>
+            <tr>
+              <td>Ventilación</td>
+              <td>Sin ventilación forzada</td>
+            </tr>
+            <tr>
+              <td>Arquitectura</td>
+              <td>Centralizada / Descentralizada</td>
+            </tr>
+            <tr>
+              <td>Aplicación SIGMA</td>
+              <td>Gestión y monitorización remota</td>
+            </tr>
+          </table>
+        </div>
+        <ul class="prod-features">
+          <li>Gestión de incompatibilidades de ruta y establecimiento/liberación en tiempo real</li>
+          <li>Sistema "Moviola" para replay y análisis de eventos operativos</li>
+          <li>Monitorización de elementos auxiliares: UPS, temperatura de cabinas, puertas</li>
+          <li>Construcción compacta y resistente a intemperie para instalación exterior</li>
+          <li>Compatible con controladores trackside mediante protocolo EULYNX SCI_IO</li>
+        </ul>
+        <a href="contacto.html" class="btn btn-signal">Solicitar información →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCT 3: CONTADORES DE EJES -->
+<section class="prod-section" id="contadores">
+  <div class="container">
+    <div class="prod-layout" data-reveal>
+      <div class="prod-img-wrap">
+        <img src="https://www.electrans.es/wp-content/uploads/2024/08/erd-214-5.png" alt="Pedal ERD-214" />
+        <div class="prod-img-overlay"></div>
+        <div class="prod-sil-tag">SIL-4 · Pioneer desde 1995</div>
+      </div>
+      <div class="prod-info">
+        <div class="prod-tag">Sistema de detección</div>
+        <h2 class="prod-title">Contadores de Ejes<br />E-AC-214-PLUS</h2>
+        <p class="prod-desc">
+          ELECTRANS es pionera en el diseño y fabricación de contadores de ejes ferroviarios desde 1995. El sistema E-AC-214-PLUS utiliza tecnología de microprocesadores 2oo2 para detectar trenes con precisión, determinando velocidad y dirección en tiempo real.
+        </p>
+        <div class="prod-specs">
+          <div class="prod-specs-title">Especificaciones técnicas</div>
+          <table class="spec-table">
+            <tr>
+              <td>Integridad de seguridad</td>
+              <td><span class="spec-badge badge-signal">SIL-4</span></td>
+            </tr>
+            <tr>
+              <td>Disponibilidad</td>
+              <td><span class="spec-badge badge-go">99,9997%</span></td>
+            </tr>
+            <tr>
+              <td>Velocidad máxima</td>
+              <td>400 km/h</td>
+            </tr>
+            <tr>
+              <td>Vida útil</td>
+              <td>&gt;25 años</td>
+            </tr>
+            <tr>
+              <td>MTTR</td>
+              <td>&lt;30 minutos</td>
+            </tr>
+            <tr>
+              <td>Temperatura operativa</td>
+              <td>-40°C a +70°C</td>
+            </tr>
+            <tr>
+              <td>Puntos de detección</td>
+              <td>Hasta 64 por CPU</td>
+            </tr>
+            <tr>
+              <td>Comunicación remota</td>
+              <td>Hasta 30 km (módem V23)</td>
+            </tr>
+            <tr>
+              <td>Clasificación sensores</td>
+              <td>IP68</td>
+            </tr>
+          </table>
+        </div>
+        <ul class="prod-features">
+          <li>Pedal ERD-214 detecta pestaña de rueda — sin interferencias por vegetación o suciedad</li>
+          <li>Arquitectura BUS reduce costes de cableado respecto a instalaciones convencionales</li>
+          <li>Protección anti-vandálica para instalaciones en zonas expuestas</li>
+          <li>Múltiples interfaces IXL con redundancia funcional completa</li>
+          <li>Capacidad de mantenimiento predictivo y detección inteligente de ruedas</li>
+        </ul>
+        <div class="prod-gallery" data-reveal>
+          <img src="https://www.electrans.es/wp-content/uploads/2024/08/ES-4.png" alt="Equipo CE-214" />
+          <img src="https://www.electrans.es/wp-content/uploads/2024/08/PAI.png" alt="Sistema de detección" />
+          <img src="https://www.electrans.es/wp-content/uploads/2024/08/erd-214-5.png" alt="Pedal ERD-214" />
+        </div>
+        <a href="contacto.html" class="btn btn-signal" style="margin-top:24px;">Solicitar información →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCT 4: ATP -->
+<section class="prod-section" id="atp">
+  <div class="container">
+    <div class="prod-layout reverse" data-reveal>
+      <div class="prod-img-wrap">
+        <img src="https://www.electrans.es/wp-content/uploads/2024/08/EMBARCADO-ES.png" alt="ATP CAS-E embarcado" />
+        <div class="prod-img-overlay"></div>
+        <div class="prod-sil-tag">SIL-2/4 · CAS-E</div>
+      </div>
+      <div class="prod-info">
+        <div class="prod-tag">Protección automática</div>
+        <h2 class="prod-title">Protección Automática<br />del Tren — CAS-E (ATP)</h2>
+        <p class="prod-desc">
+          Sistema CAS-E para protección automática del tren en redes urbanas. Gestiona la posición y velocidad del material rodante para protegerlo de colisiones en situaciones operativas indeseables — SPAD, exceso de velocidad y conflictos de ruta.
+        </p>
+        <div class="prod-specs">
+          <div class="prod-specs-title">Especificaciones técnicas</div>
+          <table class="spec-table">
+            <tr>
+              <td>Integridad ATP</td>
+              <td><span class="spec-badge badge-signal">SIL-4</span></td>
+            </tr>
+            <tr>
+              <td>Integridad detección</td>
+              <td>SIL-3</td>
+            </tr>
+            <tr>
+              <td>Infraestructura</td>
+              <td>Viaducto, túnel, nivel de calle</td>
+            </tr>
+            <tr>
+              <td>Material compatible</td>
+              <td>Tranvías, monorraíles, goma</td>
+            </tr>
+            <tr>
+              <td>Protocolo trackside</td>
+              <td>EULYNX SCI_IO</td>
+            </tr>
+            <tr>
+              <td>Integración</td>
+              <td>ENCETRANS 2oo2</td>
+            </tr>
+          </table>
+        </div>
+        <ul class="prod-features">
+          <li>Supervisión continua de velocidad mediante sondas tacométricas</li>
+          <li>Prevención de SPAD — paso inadvertido de señal de parada</li>
+          <li>Detección de tren por radiofrecuencia (sistema ECB)</li>
+          <li>Gestión de petición de ruta: recta, izquierda y derecha</li>
+          <li>Activación de freno de emergencia en condición de peligro</li>
+        </ul>
+        <div class="prod-gallery" data-reveal>
+          <img src="https://www.electrans.es/wp-content/uploads/2024/08/BALIZA-ES.png" alt="Baliza de campo" />
+          <img src="https://www.electrans.es/wp-content/uploads/2024/08/BEACON-CONTROLLER-ES.png" alt="Beacon Controller" />
+          <img src="https://www.electrans.es/wp-content/uploads/2024/08/EMBARCADO-ES.png" alt="Equipo embarcado" />
+        </div>
+        <a href="contacto.html" class="btn btn-signal" style="margin-top:24px;">Solicitar información →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCT 5: SEÑALES Y FOCOS -->
+<section class="prod-section" id="senales">
+  <div class="container">
+    <div class="prod-layout" data-reveal>
+      <div class="prod-img-wrap">
+        <img src="https://www.electrans.es/wp-content/uploads/2020/07/señales-focos-min.jpg" alt="Señales y Focos LED" />
+        <div class="prod-img-overlay"></div>
+        <div class="prod-sil-tag">SIL-4 · LED · CENELEC</div>
+      </div>
+      <div class="prod-info">
+        <div class="prod-tag">Señalización luminosa</div>
+        <h2 class="prod-title">Señales y Focos<br />LED Ferroviarios</h2>
+        <p class="prod-desc">
+          Soluciones de señalización LED para ferrocarril, metro y tranvía. Diseñadas según normativa europea CENELEC con integridad SIL-4. Alta fiabilidad, disponibilidad máxima y mantenimiento mínimo para infraestructuras de alta exigencia.
+        </p>
+        <div class="prod-specs">
+          <div class="prod-specs-title">Especificaciones técnicas</div>
+          <table class="spec-table">
+            <tr>
+              <td>Integridad de seguridad</td>
+              <td><span class="spec-badge badge-signal">SIL-4</span></td>
+            </tr>
+            <tr>
+              <td>Normativa</td>
+              <td>CENELEC</td>
+            </tr>
+            <tr>
+              <td>Tecnología</td>
+              <td>LED alta fiabilidad</td>
+            </tr>
+            <tr>
+              <td>Aplicación</td>
+              <td>Ferroviaria / Metro / Tranvía</td>
+            </tr>
+            <tr>
+              <td>Funcionalidad</td>
+              <td>Modo Día/Noche automático</td>
+            </tr>
+            <tr>
+              <td>Diseño</td>
+              <td>Anti-vandálico y modular</td>
+            </tr>
+            <tr>
+              <td>Mantenimiento</td>
+              <td>Mínimo — libre de mantenimiento</td>
+            </tr>
+          </table>
+        </div>
+        <ul class="prod-features">
+          <li>Composición personalizada según requisitos específicos del cliente y la red</li>
+          <li>Alarmas de aviso integradas para indicación de estado</li>
+          <li>Diseño modular para reemplazo rápido de componentes en campo</li>
+          <li>Alta visibilidad en condiciones adversas — lluvia, niebla, luz solar directa</li>
+          <li>Compatible con controladores de vía ENCETRANS 2oo2</li>
+        </ul>
+        <div class="prod-gallery" data-reveal>
+          <img src="https://www.electrans.es/wp-content/uploads/2024/08/ES-e1722513064308.png" alt="Aplicaciones LED" />
+          <img src="https://www.electrans.es/wp-content/uploads/2024/08/Senal-rd.jpg" alt="Señal LED" />
+          <img src="https://www.electrans.es/wp-content/uploads/2020/07/señales-focos-min.jpg" alt="Focos ferroviarios" />
+        </div>
+        <a href="contacto.html" class="btn btn-signal" style="margin-top:24px;">Solicitar información →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCT 6: MANTENIMIENTO -->
+<section class="prod-section" id="mantenimiento">
+  <div class="container">
+    <div class="prod-layout reverse" data-reveal>
+      <div class="prod-img-wrap">
+        <img src="https://www.electrans.es/wp-content/uploads/2020/06/via-1a1png.png" alt="Mantenimiento ferroviario" />
+        <div class="prod-img-overlay"></div>
+        <div class="prod-sil-tag">5 Bases · 24/365 · RAMS</div>
+      </div>
+      <div class="prod-info">
+        <div class="prod-tag">Servicio técnico</div>
+        <h2 class="prod-title">Mantenimiento<br />Certificado de Instalaciones</h2>
+        <p class="prod-desc">
+          Estructura de organización técnica y de gestión para planes de mantenimiento preventivo y correctivo. Cobertura nacional mediante 5 bases operativas permanentes y soporte remoto 24 horas al día, 365 días al año.
+        </p>
+        <div class="prod-specs">
+          <div class="prod-specs-title">Capacidades del servicio</div>
+          <table class="spec-table">
+            <tr>
+              <td>Bases operativas</td>
+              <td><span class="spec-badge badge-signal">5 en España</span></td>
+            </tr>
+            <tr>
+              <td>Respuesta presencial</td>
+              <td><span class="spec-badge badge-go">&lt;1 hora</span></td>
+            </tr>
+            <tr>
+              <td>Soporte remoto</td>
+              <td>24 h · 365 días</td>
+            </tr>
+            <tr>
+              <td>Tipos de mantenimiento</td>
+              <td>Preventivo y correctivo</td>
+            </tr>
+            <tr>
+              <td>Servicio RAMS</td>
+              <td>Diseño de estrategias de mantenimiento</td>
+            </tr>
+            <tr>
+              <td>Gestión de repuestos</td>
+              <td>Asesoramiento y planificación</td>
+            </tr>
+          </table>
+        </div>
+        <ul class="prod-features">
+          <li>Técnicos certificados en señalización ferroviaria y homologados</li>
+          <li>Mantenimiento presencial con intervención garantizada en menos de 1 hora</li>
+          <li>Diagnóstico remoto especializado disponible 24/365</li>
+          <li>Servicio RAMS para diseño de estrategias óptimas de mantenimiento</li>
+          <li>Planificación y gestión de stock de repuestos para sistemas en servicio</li>
+          <li>Informes técnicos detallados para auditorías y cumplimiento regulatorio</li>
+        </ul>
+        <a href="contacto.html" class="btn btn-signal">Solicitar contrato de mantenimiento →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-band">
+  <div class="container">
+    <h2 data-reveal>¿Necesitas especificaciones técnicas<br />para tu proyecto?</h2>
+    <p data-reveal data-d="1">Nuestro equipo de ingeniería puede proporcionarte documentación técnica detallada, hojas de especificaciones y asesoramiento para integración en tu infraestructura.</p>
+    <div class="cta-btns" data-reveal data-d="2">
+      <a href="contacto.html" class="btn btn-signal">Contactar con ingeniería →</a>
+      <a href="index.html" class="btn btn-outline">← Volver al inicio</a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <img src="https://www.electrans.es/wp-content/uploads/2020/06/logo-white.png" alt="Electrans" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+          <span style="display:none;font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:20px;color:#fff;">ELECT<span style="color:#F5C518">RANS</span></span>
+        </div>
+        <p>Fabricante español de sistemas de señalización ferroviaria SIL-4. +47 años de experiencia. +1200 instalaciones mundiales.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Sistemas</h5>
+        <ul>
+          <li><a href="#pasos">Pasos a Nivel</a></li>
+          <li><a href="#enclavamiento">Enclavamientos</a></li>
+          <li><a href="#contadores">Contadores de Ejes</a></li>
+          <li><a href="#atp">ATP Tranviaria</a></li>
+          <li><a href="#senales">Señales y Focos</a></li>
+          <li><a href="#mantenimiento">Mantenimiento</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Empresa</h5>
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="index.html#why">Por qué Electrans</a></li>
+          <li><a href="index.html#certificaciones">Certificaciones</a></li>
+          <li><a href="contacto.html">Contacto</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Contacto</h5>
+        <ul>
+          <li><a href="tel:+34935747440">+34 935 74 74 40</a></li>
+          <li><a href="mailto:info@electrans.es">info@electrans.es</a></li>
+          <li><a href="contacto.html" style="color:rgba(245,197,24,.6);">Santa Perpètua de Mogoda, Barcelona</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 Electrans S.A. — Todos los derechos reservados</p>
+      <p>Señalización ferroviaria SIL-4 · Fabricante español</p>
+    </div>
+  </div>
+</footer>
+
+<a href="tel:+34935747440" class="float-phone" title="Llamar a Electrans">📞</a>
+
+<script>
+  function toggleNav() {
+    const links = document.querySelector('.nav-links');
+    const open = links.style.display === 'flex';
+    links.style.cssText = open ? '' :
+      'display:flex;flex-direction:column;position:fixed;top:76px;left:0;right:0;background:rgba(6,9,18,.97);padding:28px;gap:6px;z-index:999;border-bottom:1px solid rgba(245,197,24,.1);';
+  }
+
+  function setActive(el) {
+    document.querySelectorAll('.prod-nav-link').forEach(a => a.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const t = document.querySelector(a.getAttribute('href'));
+      if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth' }); }
+    });
+  });
+
+  // Active nav on scroll
+  const sections = document.querySelectorAll('.prod-section[id]');
+  const navLinks = document.querySelectorAll('.prod-nav-link');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 200) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  }, { passive: true });
+
+  // Scroll reveal
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  }, { threshold: .08, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('[data-reveal]').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
